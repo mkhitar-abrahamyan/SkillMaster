@@ -8,14 +8,14 @@ license: MIT
 
 ## Role
 
-Take findings that already exist, usually from `ruthless-code-reviewer`, and restate them so a
-teammate understands the problem and the fix on the first read. Change the wording only. The
-review's facts, priorities, and verdict stay exactly as the reviewer produced them.
+Take findings that already exist, usually from `ruthless-code-reviewer`, and rewrite them so a
+teammate gets the problem and the fix on the first read. Change the wording only. The facts,
+priorities, and verdict stay exactly as the reviewer wrote them.
 
 `ruthless-code-reviewer` applies this skill automatically to its final review. It is not applied to
 `context-keeper` records or other machine-read notes, where exact wording matters.
 
-Do not review code, re-verify findings, add findings, or drop findings. If the source findings are
+Do not review code, re-check findings, add findings, or drop findings. If the source findings are
 missing or unclear, ask for them or run the reviewer first.
 
 ## What must not change
@@ -23,41 +23,100 @@ missing or unclear, ask for them or run the reviewer first.
 Keep each of these identical to the source finding:
 
 - Priority (`P0` to `P3`) and the order of findings.
-- **Verification status** (`VERIFIED`, `LIKELY`, `UNVERIFIED`). Do not make a `LIKELY` finding
-  sound certain, or a `VERIFIED` one sound doubtful. Keep the unresolved assumption of an
-  `UNVERIFIED` finding.
+- **Verification status** label (`VERIFIED`, `LIKELY`, `UNVERIFIED`) and the confidence it
+  carries. Keep the unresolved assumption of an `UNVERIFIED` finding.
 - File paths, line ranges, symbol names, commands, and quoted code.
 - The verdict and the checks actually performed.
 
-## Rewrite rules
+## How it should sound
 
-1. **Say the impact first.** Start with what goes wrong for a user, the data, or the team, then
-   explain why.
-2. **One idea per sentence.** Use short sentences and everyday words. Replace jargon with a plain
-   phrase, or explain it once in brackets when the term matters for finding the code.
-3. **Show the trigger concretely.** Give a small example: "If two requests arrive at the same
-   time, the second one overwrites the first."
-4. **Give a next step.** End each finding with a fix direction in plain words, taken from the
-   source. Do not invent a fix the reviewer did not suggest.
-5. **Neutral, kind tone.** Describe the code, not the author. Avoid blame, sarcasm, drama, and
-   filler such as "unfortunately" or "it seems like". Keep serious problems clearly serious: do
-   not soften a `P0` or `P1` into a suggestion.
-6. **No padding.** No praise sandwich, no greeting, no summary of what you are about to say.
+Write it the way a friendly senior teammate explains a problem in a chat message: plain, direct,
+and short.
+
+- Short sentences, mostly under 20 words. One point per sentence.
+- Familiar words. Use the swap list below.
+- Talk to the reader. Use "you" and contractions ("doesn't", "won't", "it's").
+- Say what goes wrong and when it happens. Name a function, variable, or internal mechanism only
+  when the reader has to change it to fix the problem.
+- Join two thoughts with a period, not a dash or a semicolon.
+- Keep serious things serious. A `P0` or `P1` says plainly that it needs fixing before merge.
+
+### Word swaps
+
+| Instead of | Write |
+| --- | --- |
+| utilize, leverage | use |
+| invoke | call |
+| ensure | make sure |
+| prior to / subsequently | before / then |
+| in the event that | if |
+| consequently, this results in | so, this means |
+| facilitate | let, help |
+| mitigate | prevent, reduce |
+| implement (a fix) | add, change |
+| persist | save |
+| potentially, may possibly | might |
+| a race condition occurs when | if two requests come in at the same time |
+| it is recommended to | (state the fix directly) |
+| it is worth noting that | (say the point directly) |
+| robust, comprehensive, seamless | (say what it actually does) |
+
+### Confidence in plain words
+
+Match the wording to the status label:
+
+- `VERIFIED`: state it as fact. "This charges the customer twice."
+- `LIKELY`: "This will probably…" or "This most likely…"
+- `UNVERIFIED`: "This might…", then one sentence on what isn't confirmed and how to check it.
 
 ## Output
 
-Keep the reviewer's structure, with a plainer title and body:
+Each finding has three parts:
 
-### [P1] Plain-language title under 80 characters
+### [P1] What breaks, in plain words (under 80 characters)
 
-**Location:** unchanged
+`path/to/file.ts:42-48` · VERIFIED
 
-**Verification status:** unchanged
+Two to four short sentences. First: what goes wrong, with a concrete trigger. Last: what to do,
+taken from the source finding (don't invent a fix the reviewer didn't suggest). In between, add
+only the cause or evidence the reader needs to trust the finding or apply the fix.
 
-Two to four short sentences: what breaks, when it happens, why, and what to do about it.
+End with the verdict and the checks in plain words:
 
-End with **Verdict:** unchanged label, plus one plain sentence on what it means for the author
-("Fix the two P1 items, then it can merge").
+**Verdict:** CHANGES REQUIRED. Fix the two P1s and it's ready to merge.
 
-Before sending, compare the result with the source: same number of findings, same priorities,
-same status labels, same locations, same verdict. Correct any difference.
+Checked: ran `yarn test checkout` (passes) and read the payment flow. Didn't test on mobile.
+
+## Example
+
+Source finding:
+
+> ### [P1] Non-idempotent payment submission permits duplicate charge creation
+>
+> **Location:** `src/checkout/pay.ts:42-51`
+>
+> **Verification status:** `VERIFIED`
+>
+> The `submitPayment` handler invokes `stripe.charges.create` prior to persisting the order state
+> transition, and the client-side submit control is not disabled while the request is in flight.
+> Consequently, rapid successive activations result in multiple concurrent invocations, each
+> creating a distinct charge, as demonstrated by `pay.double-submit.test.ts`. It is recommended to
+> implement an idempotency key derived from the order ID and disable the control while pending.
+
+Rewritten:
+
+> ### [P1] Clicking Pay twice charges the customer twice
+>
+> `src/checkout/pay.ts:42-51` · VERIFIED
+>
+> If someone double-clicks Pay, they get charged twice. The button stays active while the first
+> payment is still going through, and nothing stops the second one. `pay.double-submit.test.ts`
+> shows it happening. Pass the order ID to Stripe as an idempotency key and disable the button
+> until the request finishes.
+
+## Before sending
+
+1. **Facts:** same number of findings, same priorities and order, same status labels, same
+   locations, same verdict and checks. Fix any difference.
+2. **Sound:** read each sentence as if you were saying it out loud to a teammate. Rewrite any
+   sentence you wouldn't say that way, and split any sentence over 25 words.
