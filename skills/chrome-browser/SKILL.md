@@ -7,7 +7,7 @@ compatibility: Requires the Chrome DevTools MCP server (chrome-devtools) connect
 
 # Chrome workflow
 
-Use the configured `chrome-devtools` MCP server and the current Chrome session. Follow the applicable project instructions and the current mode's scope.
+If the `chrome-pilot` MCP server (`chrome-pilot-mcp`) is configured, prefer the `chrome-pilot` skill for lower-overhead inspection, automatic overlays, network mocking, layout checks, and Playwright recording. Otherwise, use the configured `chrome-devtools` MCP server and the current Chrome session. Follow the applicable project instructions and the current mode's scope.
 
 ## Connect and identify the target
 
