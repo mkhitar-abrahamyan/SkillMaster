@@ -1,0 +1,34 @@
+[
+  {
+    "query": "Use chrome-pilot to inspect the open staging tab, mock /api/orders to return 500, and verify the error banner appears",
+    "should_trigger": true
+  },
+  {
+    "query": "With chrome-pilot-mcp, check layout alignment and visual diff on the dashboard card against baseline.png",
+    "should_trigger": true
+  },
+  {
+    "query": "Click through the checkout flow in Chrome with chrome-pilot, capture a Playwright trace, and export the recorded .spec.ts test",
+    "should_trigger": true
+  },
+  {
+    "query": "Inspect the Shadow DOM button and iframe controls on localhost:3000 using chrome-pilot and check Web Vitals",
+    "should_trigger": true
+  },
+  {
+    "query": "Why does this TypeScript function throw a null pointer error? Here is the source code.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review my git diff for security issues before I merge this pull request",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me draft a release changelog and tag v2.0.0 for npm",
+    "should_trigger": false
+  },
+  {
+    "query": "Our GitHub Actions workflow timed out during docker build",
+    "should_trigger": false
+  }
+]
