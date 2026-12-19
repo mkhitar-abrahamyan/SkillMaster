@@ -25,6 +25,7 @@ Use the configured `chrome-pilot` MCP server (`chrome-pilot-mcp`). Because the s
 
 - Prefer short refs (`ref: "e1"`) from the latest `page_inspect` for fast targeting (the server still records clean semantic Playwright locators under the hood), or pass semantic locators (`testId`, `role` + `name`, `label`, `placeholder`, `text`) and `frame` for iframes.
 - Use `act_click`, `act_fill`, `act_select`, `act_key`, `act_wait`, `act_upload`, and `act_drag`.
+  - For file uploads, `act_upload` works on hidden `<input type="file">` elements AND custom Upload buttons/dropzones (via `filechooser` interception), and accepts either local `files` paths or inline `fileContents` (`text`/`base64`).
   - For React/Vue/Angular-controlled inputs that need clearing, pass `clear: true` to `act_fill`.
   - Every action returns `urlChanged` and `diagnostics` (`newConsoleErrors`, `newPageErrors`, `newFailedRequests`). Inspect that inline delta before calling `diagnostics_get`.
 - Native `alert`/`confirm`/`prompt` dialogs are handled automatically so the browser never hangs; use `dialog_config` to switch between `accept`/`dismiss`, set `promptText`, or inspect captured dialogs.
